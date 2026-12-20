@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="en" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MWAKI BARBERSHOP — Ocean Blue, Gold & Barber Craft</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['"Bebas Neue"', 'Impact', 'sans-serif'],
+            grotesk: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            ocean: {
+              300: '#67E8F9',
+              400: '#06B6D4',
+              500: '#0284C7',
+              600: '#0369A1',
+              900: '#082F49',
+              950: '#031222',
+            },
+            gold: {
+              300: '#FDE68A',
+              400: '#FBBF24',
+              500: '#EAB308',
+            },
+            pole: {
+              400: '#FB7185',
+              500: '#E11D48',
+              600: '#BE123C',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --ease-spring: cubic-bezier(0.2, 1.4, 0.35, 1);
+      --ease-fluid: cubic-bezier(0.16, 1, 0.3, 1);
+      --bg: #F3F8FC;
+      --surface: rgba(255, 255, 255, 0.78);
+      --ink: #041322;
+      --border: rgba(2, 132, 199, 0.3);
+    }
+    html.dark {
+      --bg: #03101D;
+      --surface: rgba(6, 28, 49, 0.74);
+      --ink: #F0F9FF;
+      --border: rgba(251, 191, 36, 0.38);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; min-width: 0; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: clip; }
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.45s var(--ease-fluid), color 0.45s var(--ease-fluid);
+    }
+    img, svg { display: block; max-width: 100%; }
+
+    /* Auto-transitioning transparent background + scroll parallax */
+    #mk-bg-stage {
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      pointer-events: none;
+      overflow: hidden;
+    }
+    .mk-bg-slide {
+      position: absolute;
+      inset: -8%;
+      background-size: cover;
+      background-position: center;
+      opacity: 0;
+      transform: translate3d(0, var(--mk-y, 0px), 0) scale(1.08);
+      transition: opacity 2s var(--ease-fluid), transform 0.22s linear;
+      filter: saturate(1.22) contrast(1.05);
+    }
+    .mk-bg-slide.active { opacity: 0.4; }
+    html.dark .mk-bg-slide.active { opacity: 0.46; }
+
+    #mk-bg-veil {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(2,132,199,0.2), transparent 45%),
+        radial-gradient(circle at 86% 75%, rgba(225,29,72,0.16), transparent 48%),
+        linear-gradient(180deg, rgba(243,248,252,0.58) 0%, rgba(243,248,252,0.3) 50%, rgba(243,248,252,0.66) 100%);
+    }
+    html.dark #mk-bg-veil {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(2,132,199,0.22), transparent 46%),
+        radial-gradient(circle at 86% 75%, rgba(251,191,36,0.2), transparent 50%),
+        linear-gradient(180deg, rgba(3,16,29,0.64) 0%, rgba(7,35,64,0.34) 50%, rgba(3,16,29,0.72) 100%);
+    }
+
+    .mk-glass {
+      background: var(--surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1.5px solid var(--border);
+    }
+
+    .ocean-gold-text {
+      background: linear-gradient(110deg, #0284C7 0%, #67E8F9 35%, #FDE68A 62%, #FB7185 100%);
+      background-size: 220% auto;
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      animation: mkTextShift 5.5s linear infinite;
+    }
+    @keyframes mkTextShift { to { background-position: 220% center; } }
+
+    /* Top scroll progress */
+    #mk-scroll-bar {
+      position: fixed;
+      top: 0; left: 0;
+      height: 4px; width: 0%;
+      z-index: 9800;
+      background: linear-gradient(90deg, #0284C7, #FBBF24, #E11D48);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.85);
+    }
+
+    /* PRELOADER: Barbershop Doors Opening Wide + Spinning Poles + Top Sign (NO bar) */
+    #mk-preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: radial-gradient(circle at 50% 45%, #0A2E4E 0%, #030A12 82%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      transition: opacity 0.75s ease, visibility 0.75s ease;
+    }
+    #mk-preloader.done {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .pole-spin {
+      animation: poleScroll 1.15s linear infinite;
+    }
+    @keyframes poleScroll {
+      from { background-position: 0 0; }
+      to { background-position: 0 64px; }
+    }
+    .pole-stripes {
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        -45deg,
+        #0284C7 0 10px,
+        #FFFFFF 10px 20px,
+        #E11D48 20px 30px,
+        #FFFFFF 30px 40px
+      );
+      background-size: 64px 64px;
+    }
+
+    .shop-door {
+      transition: transform 1.25s var(--ease-fluid);
+      transform-origin: var(--door-origin, left);
+    }
+    #mk-preloader.open .door-left { transform: perspective(900px) rotateY(-108deg); }
+    #mk-preloader.open .door-right { transform: perspective(900px) rotateY(108deg); }
+
+    /* Animated Logo */
+    .mk-razor-ring { animation: mkSpin 9s linear infinite; transform-origin: center; }
+    .mk-m-pop { animation: mkPulse 2.4s ease-in-out infinite; transform-origin: center; }
+    @keyframes mkSpin { to { transform: rotate(360deg); } }
+    @keyframes mkPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+    }
+
+    /* Blade-sweep View Transition */
+    #mk-wipe {
+      position: fixed;
+      inset: 0;
+      z-index: 9400;
+      pointer-events: none;
+      background: linear-gradient(135deg, #031222 0%, #0284C7 48%, #FBBF24 76%, #E11D48 100%);
+      transform: translateX(-105%) skewX(-12deg);
+      transition: transform 0.48s var(--ease-fluid);
+    }
+    #mk-wipe.active { transform: translateX(0%) skewX(-12deg); }
+
+    .mk-view { display: none; }
+    .mk-view.active {
+      display: block;
+      animation: mkViewIn 0.68s var(--ease-spring) forwards;
+    }
+    @keyframes mkViewIn {
+      from { opacity: 0; transform: translateY(28px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* Buttons */
+    .mk-btn {
+      position: relative;
+      overflow: hidden;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      white-space: nowrap;
+      flex-shrink: 0;
+      line-height: 1.2;
+      transition: transform 0.28s var(--ease-spring), box-shadow 0.28s ease, border-color 0.25s ease;
+    }
+    .mk-btn.flex-1 { flex: 1 1 0%; min-width: 0; }
+    aside .mk-btn.w-full { display: flex; width: 100%; }
+    .mk-btn:hover { transform: translateY(-3px) scale(1.03); box-shadow: 0 14px 30px -10px rgba(2, 132, 199, 0.5); }
+    .mk-btn:active { transform: scale(0.95); }
+
+    /* Unique razor-notched social shapes */
+    .soc-wa { border-radius: 18px 4px 18px 18px; background: linear-gradient(135deg, #059669, #10B981); color: #fff; border: 1px solid #FDE68A; }
+    .soc-tt { border-radius: 4px 18px 18px 18px; background: linear-gradient(135deg, #082F49, #0284C7); color: #fff; border: 1px solid #67E8F9; }
+    .soc-ig { border-radius: 18px 18px 4px 18px; background: linear-gradient(135deg, #E11D48, #F59E0B, #0284C7); color: #fff; }
+    .soc-x  { border-radius: 18px 18px 18px 4px; background: linear-gradient(135deg, #031222, #BE123C); color: #FDE68A; border: 1px solid #FBBF24; }
+
+    /* Scroll reveal & cards */
+    .mk-rev { opacity: 0; transform: translateY(36px) scale(0.975); transition: all 0.82s var(--ease-spring); }
+    .mk-rev.in { opacity: 1; transform: translateY(0) scale(1); }
+
+    .mk-card {
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      overflow-wrap: anywhere;
+      transition: transform 0.35s var(--ease-spring), border-color 0.25s ease, box-shadow 0.35s ease;
+    }
+    .mk-card:hover { transform: translateY(-6px); border-color: #FBBF24; box-shadow: 0 24px 46px -14px rgba(2, 132, 199, 0.36); }
+    .mk-card img { transition: transform 0.75s var(--ease-fluid); }
+    .mk-card:hover img { transform: scale(1.06); }
+
+    .mk-scroll-cue { animation: mkCue 1.75s ease-in-out infinite; }
+    @keyframes mkCue {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(8px); }
+    }
+
+    .mk-marquee { display: flex; width: max-content; animation: mkRun 28s linear infinite; }
+    .mk-marquee:hover { animation-play-state: paused; }
+    @keyframes mkRun { to { transform: translateX(-50%); } }
+
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="antialiased selection:bg-ocean-500 selection:text-white">
+
+  <div id="mk-scroll-bar"></div>
+
+  <!-- AUTO-TRANSITIONING TRANSPARENT BACKGROUND -->
+  <div id="mk-bg-stage" aria-hidden="true">
+    <div class="mk-bg-slide active" style="background-image:url('https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="mk-bg-slide" style="background-image:url('https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="mk-bg-slide" style="background-image:url('https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=1500&q=85')"></div>
+    <div class="mk-bg-slide" style="background-image:url('https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=1500&q=85')"></div>
+  </div>
+  <div id="mk-bg-veil" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       PRELOADER: BARBERSHOP DOORS OPENING WIDE + SPINNING POLES (NO BAR)
+       ===================================================================== -->
+  <div id="mk-preloader" aria-label="Opening Mwaki Barbershop">
+    <div class="relative w-full max-w-2xl mx-4 rounded-[2rem] border-2 border-gold-400 bg-ocean-950/90 overflow-hidden shadow-2xl">
+      <!-- Top Signage -->
+      <div class="px-6 py-4 bg-gradient-to-r from-ocean-600 via-ocean-950 to-pole-600 border-b-2 border-gold-400 text-center">
+        <p class="font-display text-4xl sm:text-5xl tracking-[0.22em] text-gold-300">MWAKI BARBERSHOP</p>
+      </div>
+
+      <div class="relative h-72 sm:h-80 flex items-center justify-between px-4 sm:px-8">
+        <!-- Left Spinning Pole -->
+        <div class="w-7 sm:w-9 h-56 rounded-full border-2 border-gold-300 overflow-hidden shrink-0 z-20 shadow-lg">
+          <div class="pole-stripes pole-spin"></div>
+        </div>
+
+        <!-- Shop Interior Behind Opening Doors -->
+        <div class="absolute inset-x-14 sm:inset-x-20 inset-y-6 rounded-2xl bg-gradient-to-b from-ocean-900 to-ocean-950 border border-ocean-400/50 flex flex-col items-center justify-center">
+          <div class="w-20 h-20 rounded-full border-2 border-gold-400 flex items-center justify-center bg-ocean-600/40">
+            <span class="font-display text-5xl text-gold-300">M</span>
+          </div>
+          <p class="text-[11px] font-bold uppercase tracking-[0.35em] text-ocean-300 mt-3">Chair Ready</p>
+        </div>
+
+        <!-- Left & Right Opening Doors -->
+        <div class="relative z-10 flex-1 mx-3 h-56 flex gap-1.5 overflow-hidden">
+          <div class="shop-door door-left flex-1 h-full rounded-l-2xl bg-gradient-to-br from-ocean-600 to-ocean-950 border-2 border-gold-400/80 flex items-center justify-end pr-3" style="--door-origin:left">
+            <div class="w-2 h-10 rounded-full bg-gold-400"></div>
+          </div>
+          <div class="shop-door door-right flex-1 h-full rounded-r-2xl bg-gradient-to-bl from-ocean-600 to-ocean-950 border-2 border-gold-400/80 flex items-center justify-start pl-3" style="--door-origin:right">
+            <div class="w-2 h-10 rounded-full bg-gold-400"></div>
+          </div>
+        </div>
+
+        <!-- Right Spinning Pole -->
+        <div class="w-7 sm:w-9 h-56 rounded-full border-2 border-gold-300 overflow-hidden shrink-0 z-20 shadow-lg">
+          <div class="pole-stripes pole-spin"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="mk-wipe"></div>
+
+  <!-- =====================================================================
+       HEADER
+       ===================================================================== -->
+  <header class="fixed top-4 inset-x-0 z-50 px-3 sm:px-6">
+    <nav class="max-w-7xl mx-auto mk-glass rounded-2xl px-4 sm:px-6 py-2.5 flex items-center justify-between gap-2 shadow-2xl">
+      <button type="button" onclick="goMk('home')" class="mk-btn text-left">
+        <div id="mk-logo" class="relative w-11 h-11 flex items-center justify-center shrink-0">
+          <svg class="mk-razor-ring absolute inset-0 w-full h-full" viewBox="0 0 52 52" fill="none">
+            <circle cx="26" cy="26" r="23" stroke="#FBBF24" stroke-width="2" stroke-dasharray="10 6"/>
+          </svg>
+          <div class="mk-m-pop w-8 h-8 rounded-lg bg-gradient-to-tr from-ocean-600 via-gold-400 to-pole-500 text-ocean-950 font-display font-bold text-xl flex items-center justify-center">M</div>
+        </div>
+        <div class="leading-tight">
+          <span class="font-display text-xl sm:text-2xl tracking-wider uppercase block">MWAKI <span class="ocean-gold-text">BARBERSHOP</span></span>
+          <span class="text-[9px] font-bold uppercase tracking-[0.25em] text-pole-400 block">Precision Cuts</span>
+        </div>
+      </button>
+
+      <div class="hidden lg:flex items-center gap-5 text-xs font-bold uppercase tracking-widest">
+        <button type="button" onclick="goMk('home')" data-mk="n_home" class="hover:text-gold-400">Home</button>
+        <button type="button" onclick="goMk('gallery')" data-mk="n_gal" class="hover:text-gold-400">Gallery</button>
+        <button type="button" onclick="goMk('testimonials')" data-mk="n_test" class="hover:text-gold-400">Testimonials</button>
+        <button type="button" onclick="goMk('about')" data-mk="n_about" class="hover:text-gold-400">About</button>
+        <button type="button" onclick="goMk('contact')" data-mk="n_contact" class="hover:text-gold-400">Contacts</button>
+      </div>
+
+      <div class="flex items-center gap-1.5">
+        <button id="mk-lang" type="button" class="mk-btn px-3 py-1.5 rounded-xl bg-ocean-600 text-gold-300 border border-gold-400/50 text-xs font-extrabold">EN</button>
+        <button id="mk-theme" type="button" aria-label="Theme" class="mk-btn p-2 rounded-xl mk-glass text-gold-400">
+          <svg class="w-4 h-4 hidden dark:block" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg class="w-4 h-4 block dark:hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="mk-bag-btn" type="button" class="mk-btn px-3 py-1.5 rounded-xl bg-gold-400 text-ocean-950 text-xs font-extrabold">
+          <span>✂</span><span id="mk-bag-count">0</span>
+        </button>
+        <button id="mk-ham-open" type="button" aria-label="Menu" class="mk-btn p-2 rounded-xl bg-gradient-to-tr from-ocean-600 to-pole-500 text-white font-extrabold">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- HAMBURGER DRAWER -->
+  <div id="mk-ham-ov" class="fixed inset-0 z-[90] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="mk-ham-drawer" class="fixed top-0 right-0 bottom-0 z-[95] w-80 max-w-[88vw] bg-sky-50 dark:bg-ocean-950 border-l-2 border-gold-400 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-gold-400/25 flex items-center justify-between">
+      <div>
+        <p class="font-display text-2xl tracking-wider uppercase">MWAKI <span class="text-gold-400">BARBERSHOP</span></p>
+        <p class="text-[10px] font-bold uppercase tracking-[0.24em] text-pole-400">Navigation</p>
+      </div>
+      <button id="mk-ham-close" type="button" class="mk-btn w-9 h-9 rounded-xl bg-gold-400 text-ocean-950 font-extrabold">✕</button>
+    </div>
+    <div class="flex-1 overflow-y-auto p-5 space-y-2.5">
+      <button type="button" onclick="goMk('home');closeMkH()" class="mk-btn w-full justify-between px-4 py-3 rounded-xl bg-ocean-600 text-white font-grotesk font-bold"><span data-mk="n_home">Home</span><span>⌂</span></button>
+      <button type="button" onclick="goMk('gallery');closeMkH()" class="mk-btn w-full justify-between px-4 py-3 rounded-xl mk-glass font-grotesk font-bold"><span data-mk="n_gal">Gallery</span><span>→</span></button>
+      <button type="button" onclick="goMk('testimonials');closeMkH()" class="mk-btn w-full justify-between px-4 py-3 rounded-xl mk-glass font-grotesk font-bold"><span data-mk="n_test">Testimonials</span><span>→</span></button>
+      <button type="button" onclick="goMk('about');closeMkH()" class="mk-btn w-full justify-between px-4 py-3 rounded-xl mk-glass font-grotesk font-bold"><span data-mk="n_about">About</span><span>→</span></button>
+      <button type="button" onclick="goMk('contact');closeMkH()" class="mk-btn w-full justify-between px-4 py-3 rounded-xl mk-glass font-grotesk font-bold"><span data-mk="n_contact">Contacts</span><span>→</span></button>
+      <div class="pt-4 grid grid-cols-2 gap-2">
+        <button type="button" onclick="toggleMkLang()" class="mk-btn py-2.5 rounded-xl bg-ocean-500/15 border border-ocean-400 text-xs font-extrabold" data-mk="sw_lang">EN / Kiswahili</button>
+        <button type="button" onclick="toggleMkTheme()" class="mk-btn py-2.5 rounded-xl mk-glass text-xs font-extrabold" data-mk="sw_theme">Dark / Light</button>
+      </div>
+    </div>
+    <div class="p-4 border-t border-gold-400/25 grid grid-cols-2 gap-2">
+      <button type="button" onclick="waMk(MK[lang].wa_hi)" class="mk-btn soc-wa py-2.5 text-xs font-extrabold">WhatsApp</button>
+      <a id="kd-tt" href="#contact" target="_blank" class="mk-btn soc-tt py-2.5 text-xs font-extrabold">TikTok</a>
+      <a id="kd-ig" href="#contact" target="_blank" class="mk-btn soc-ig py-2.5 text-xs font-extrabold">Instagram</a>
+      <a id="kd-x" href="#contact" target="_blank" class="mk-btn soc-x py-2.5 text-xs font-extrabold">X</a>
+    </div>
+  </aside>
+
+  <!-- =====================================================================
+       VIEWS
+       ===================================================================== -->
+  <main class="min-h-screen w-full overflow-x-clip">
+
+    <!-- ================= HOME (BENTO MOSAIC + LONG SCROLL) ================= -->
+    <div id="view-home" class="mk-view active">
+      <section class="pt-28 pb-14">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="grid lg:grid-cols-12 gap-5 items-stretch">
+            <div class="lg:col-span-7 mk-glass rounded-[2rem] p-7 sm:p-11 flex flex-col justify-between space-y-6">
+              <div class="space-y-4">
+                <span class="inline-block px-4 py-1 rounded-full bg-pole-500/20 text-pole-300 border border-pole-400/60 text-xs font-extrabold uppercase tracking-widest" data-mk="hero_badge">✂ Ocean Blue • Gold • Barber Pole</span>
+                <h1 class="font-display text-6xl sm:text-8xl leading-[0.9] tracking-wide uppercase">
+                  MWAKI <span class="ocean-gold-text">BARBERSHOP</span>
+                </h1>
+                <p class="text-base sm:text-lg opacity-90 max-w-xl" data-mk="hero_sub">Skin fades, razor lineups, hot-towel beard sculpting, and signature dreads & locs crafted with sharp precision.</p>
+              </div>
+              <div class="space-y-4">
+                <div class="flex flex-wrap gap-3">
+                  <a href="#mk-menu" class="mk-btn px-7 py-3.5 rounded-xl bg-gradient-to-r from-ocean-500 to-gold-400 text-ocean-950 font-extrabold text-sm" data-mk="hero_cta">Book / Cuts ↓</a>
+                  <button type="button" onclick="goMk('gallery')" class="mk-btn px-6 py-3.5 rounded-xl bg-pole-500 text-white font-extrabold text-sm" data-mk="hero_gal">Gallery →</button>
+                </div>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="waMk(MK[lang].wa_hi)" class="mk-btn soc-wa px-5 py-2 text-xs font-extrabold">WhatsApp</button>
+                  <a id="kh-tt" href="#contact" target="_blank" class="mk-btn soc-tt px-5 py-2 text-xs font-extrabold">TikTok</a>
+                  <a id="kh-ig" href="#contact" target="_blank" class="mk-btn soc-ig px-5 py-2 text-xs font-extrabold">Instagram</a>
+                  <a id="kh-x" href="#contact" target="_blank" class="mk-btn soc-x px-5 py-2 text-xs font-extrabold">X</a>
+                </div>
+                <a href="#mk-menu" class="inline-flex items-center gap-3 pt-1 text-xs font-bold uppercase tracking-[0.24em] text-gold-400">
+                  <span class="w-9 h-9 rounded-xl border-2 border-ocean-400 flex items-center justify-center mk-scroll-cue">↓</span>
+                  <span data-mk="scroll_cue">Scroll Down Services</span>
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 grid grid-cols-2 gap-4 w-full min-w-0">
+              <div class="mk-card col-span-2 h-56 sm:h-64 rounded-[1.8rem] border-2 border-ocean-400/70 cursor-pointer" onclick="goMk('gallery')">
+                <img src="https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=1050&q=85" alt="Mwaki Fade Craft" class="w-full h-full object-cover"/>
+              </div>
+              <div class="mk-card h-44 rounded-[1.6rem] border-2 border-gold-400/70 cursor-pointer" onclick="goMk('gallery')">
+                <img src="https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=800&q=85" alt="Hot Towel Shave" class="w-full h-full object-cover"/>
+              </div>
+              <div class="mk-card h-44 rounded-[1.6rem] border-2 border-pole-400/70 cursor-pointer" onclick="goMk('gallery')">
+                <img src="https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=800&q=85" alt="Razor Lineup" class="w-full h-full object-cover"/>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MARQUEE -->
+      <div class="bg-gradient-to-r from-ocean-600 via-gold-400 to-pole-500 text-ocean-950 py-2.5 overflow-hidden font-grotesk font-extrabold text-xs tracking-[0.24em] uppercase">
+        <div class="mk-marquee flex gap-10">
+          <span>✂ Zero-Gap Skin Fades</span><span>✂ Royal Hot-Towel Shaves</span><span>✂ Beard Architecture</span><span>✂ Dreads & Retwist</span><span>✂ Kids Cuts</span><span>✂ Sterile Tools</span>
+          <span>✂ Zero-Gap Skin Fades</span><span>✂ Royal Hot-Towel Shaves</span><span>✂ Beard Architecture</span><span>✂ Dreads & Retwist</span><span>✂ Kids Cuts</span><span>✂ Sterile Tools</span>
+        </div>
+      </div>
+
+      <!-- LONG SCROLL SERVICES -->
+      <section id="mk-menu" class="py-20">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-10 mk-rev">
+            <div>
+              <p class="text-xs font-extrabold uppercase tracking-[0.25em] text-gold-400" data-mk="svc_ey">Chair Menu</p>
+              <h2 class="font-display text-5xl sm:text-6xl uppercase mt-1" data-mk="svc_t">Services & Styles</h2>
+            </div>
+            <div id="mk-filters" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+          </div>
+          <div id="mk-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"></div>
+        </div>
+      </section>
+
+      <!-- LONG SCROLL PILLARS -->
+      <section class="py-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid md:grid-cols-3 gap-6 mk-rev">
+          <div class="mk-glass p-7 rounded-3xl space-y-2"><p class="font-grotesk text-3xl font-bold text-ocean-400">Hospital Hygiene</p><p class="text-sm opacity-90">UV-sanitized clippers, fresh foils, and single-use blades.</p></div>
+          <div class="mk-glass p-7 rounded-3xl space-y-2"><p class="font-grotesk text-3xl font-bold text-gold-400">Crown Symmetry</p><p class="text-sm opacity-90">Blended gradients tailored to head shape and growth patterns.</p></div>
+          <div class="mk-glass p-7 rounded-3xl space-y-2"><p class="font-grotesk text-3xl font-bold text-pole-400">VIP Grooming</p><p class="text-sm opacity-90">Eucalyptus steam, soothing balm, and express chair booking.</p></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED GALLERY ================= -->
+    <div id="view-gallery" class="mk-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mk-glass p-4 rounded-2xl">
+            <button type="button" onclick="goMk('home')" class="mk-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-ocean-500 to-gold-400 text-ocean-950 text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goMk('testimonials')" class="mk-btn px-4 py-2 rounded-xl mk-glass text-xs font-bold">Testimonials →</button>
+              <button type="button" onclick="goMk('about')" class="mk-btn px-4 py-2 rounded-xl mk-glass text-xs font-bold">About →</button>
+              <button type="button" onclick="goMk('contact')" class="mk-btn px-4 py-2 rounded-xl bg-pole-500 text-white text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <h2 class="font-display text-5xl sm:text-7xl uppercase" data-mk="n_gal">Gallery</h2>
+          <div id="mk-gallery-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED TESTIMONIALS ================= -->
+    <div id="view-testimonials" class="mk-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mk-glass p-4 rounded-2xl">
+            <button type="button" onclick="goMk('home')" class="mk-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-ocean-500 to-gold-400 text-ocean-950 text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goMk('gallery')" class="mk-btn px-4 py-2 rounded-xl mk-glass text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goMk('about')" class="mk-btn px-4 py-2 rounded-xl mk-glass text-xs font-bold">About →</button>
+              <button type="button" onclick="goMk('contact')" class="mk-btn px-4 py-2 rounded-xl bg-pole-500 text-white text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <h2 class="font-display text-5xl sm:text-7xl uppercase" data-mk="n_test">Testimonials</h2>
+          <div id="mk-test-grid" class="grid md:grid-cols-3 gap-6"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED ABOUT ================= -->
+    <div id="view-about" class="mk-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mk-glass p-4 rounded-2xl">
+            <button type="button" onclick="goMk('home')" class="mk-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-ocean-500 to-gold-400 text-ocean-950 text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goMk('gallery')" class="mk-btn px-4 py-2 rounded-xl mk-glass text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goMk('contact')" class="mk-btn px-4 py-2 rounded-xl bg-pole-500 text-white text-xs font-bold">Contacts →</button>
+            </div>
+          </div>
+          <div class="mk-glass rounded-[2rem] p-8 sm:p-12 space-y-6">
+            <h2 class="font-display text-5xl sm:text-7xl uppercase">About <span class="ocean-gold-text">Mwaki</span></h2>
+            <p class="text-base opacity-90 leading-relaxed" data-mk="about_p">Mwaki Barbershop delivers razor-sharp fades, classic shaves, and confident grooming with an ocean-blue, gold, and traditional barber-pole spirit.</p>
+            <div class="grid sm:grid-cols-3 gap-4 pt-2">
+              <div class="p-6 rounded-2xl bg-ocean-600/20 border border-ocean-400/50"><p class="font-grotesk text-3xl font-bold text-ocean-300">Master Barbers</p><p class="text-xs font-bold mt-1">Crisp Fades & Crops</p></div>
+              <div class="p-6 rounded-2xl bg-gold-400/15 border border-gold-400/50"><p class="font-grotesk text-3xl font-bold text-gold-300">Gold Standard</p><p class="text-xs font-bold mt-1">Sterile Blade Care</p></div>
+              <div class="p-6 rounded-2xl bg-pole-500/20 border border-pole-400/50"><p class="font-grotesk text-3xl font-bold text-pole-300">Fast Booking</p><p class="text-xs font-bold mt-1">WhatsApp Chairs</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================= DEDICATED CONTACTS ================= -->
+    <div id="view-contact" class="mk-view">
+      <section class="pt-28 pb-24 min-h-screen">
+        <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div class="flex flex-wrap items-center justify-between gap-3 mk-glass p-4 rounded-2xl">
+            <button type="button" onclick="goMk('home')" class="mk-btn px-5 py-2.5 rounded-xl bg-gradient-to-r from-ocean-500 to-gold-400 text-ocean-950 text-xs font-extrabold">← Return Home</button>
+            <div class="flex flex-wrap gap-2">
+              <button type="button" onclick="goMk('gallery')" class="mk-btn px-4 py-2 rounded-xl mk-glass text-xs font-bold">Gallery →</button>
+              <button type="button" onclick="goMk('about')" class="mk-btn px-4 py-2 rounded-xl mk-glass text-xs font-bold">About →</button>
+            </div>
+          </div>
+          <div class="mk-glass rounded-[2rem] p-8 sm:p-12 text-center space-y-6">
+            <h2 class="font-display text-5xl sm:text-6xl uppercase" data-mk="n_contact">Contact Mwaki Barbershop</h2>
+            <p class="opacity-85 max-w-xl mx-auto">Message us on WhatsApp, TikTok, Instagram, or X to reserve your chair or event grooming team.</p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button type="button" onclick="waMk(MK[lang].wa_hi)" class="mk-btn soc-wa px-7 py-4 font-extrabold text-sm">WhatsApp</button>
+              <a id="kc-tt" href="#contact" target="_blank" class="mk-btn soc-tt px-7 py-4 font-extrabold text-sm">TikTok</a>
+              <a id="kc-ig" href="#contact" target="_blank" class="mk-btn soc-ig px-7 py-4 font-extrabold text-sm">Instagram</a>
+              <a id="kc-x" href="#contact" target="_blank" class="mk-btn soc-x px-7 py-4 font-extrabold text-sm">X</a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-ocean-950 text-sky-50 border-t-2 border-gold-400 py-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-6">
+      <div>
+        <p class="font-display text-3xl tracking-wider uppercase">MWAKI <span class="text-gold-400">BARBERSHOP</span></p>
+        <p class="text-xs text-ocean-300 mt-1">Ocean Blue • Gold • Barber Craft</p>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" onclick="waMk(MK[lang].wa_hi)" class="mk-btn soc-wa px-4 py-2 text-xs font-extrabold">WhatsApp</button>
+        <a id="kf-tt" href="#contact" target="_blank" class="mk-btn soc-tt px-4 py-2 text-xs font-extrabold">TikTok</a>
+        <a id="kf-ig" href="#contact" target="_blank" class="mk-btn soc-ig px-4 py-2 text-xs font-extrabold">Instagram</a>
+        <a id="kf-x" href="#contact" target="_blank" class="mk-btn soc-x px-4 py-2 text-xs font-extrabold">X</a>
+      </div>
+      <p class="text-xs opacity-75">© <span id="mk-yr"></span> Mwaki Barbershop</p>
+    </div>
+  </footer>
+
+  <!-- CHAIR BAG DRAWER -->
+  <div id="mk-bag-ov" class="fixed inset-0 z-[110] hidden bg-black/75 backdrop-blur-sm"></div>
+  <aside id="mk-bag-drawer" class="fixed top-0 right-0 bottom-0 z-[120] w-full max-w-md bg-sky-50 dark:bg-ocean-950 border-l-2 border-gold-400 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-gold-400/25 flex items-center justify-between">
+      <h3 class="font-grotesk font-bold text-xl uppercase" data-mk="bag_t">Chair Booking</h3>
+      <button id="mk-bag-close" type="button" class="mk-btn w-9 h-9 rounded-xl bg-gold-400 text-ocean-950 font-extrabold">✕</button>
+    </div>
+    <div id="mk-bag-list" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+    <div class="p-5 border-t border-gold-400/25 space-y-3">
+      <div class="flex justify-between font-grotesk font-bold text-lg">
+        <span data-mk="total">Total</span><span id="mk-bag-total" class="text-gold-400">TSh 0</span>
+      </div>
+      <button id="mk-bag-wa" type="button" class="mk-btn soc-wa w-full py-3.5 font-extrabold text-sm" data-mk="checkout">Book on WhatsApp</button>
+    </div>
+  </aside>
+
+  <div id="mk-toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[160] px-5 py-3 rounded-xl bg-ocean-600 text-gold-300 border border-gold-400 font-extrabold text-xs shadow-2xl opacity-0 pointer-events-none transition-all duration-300 translate-y-4"></div>
+
+  <script>
+    const MK_CONFIG = {
+      name: "Mwaki Barbershop",
+      logoUrl: "",
+      whatsapp: "255700000000",
+      currency: "TSh",
+      socials: {
+        tiktok: "https://tiktok.com/@mwakibarbershop",
+        instagram: "https://instagram.com/mwakibarbershop",
+        x: "https://x.com/mwakibarbershop"
+      }
+    };
+
+    const MK_FALLBACKS = [
+      "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=900&q=80",
+      "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=900&q=80"
+    ];
+    const MK_SVG_FALLBACK = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600"><rect width="800" height="600" fill="#031222"/><rect x="290" y="160" width="220" height="220" rx="36" fill="#0284C7" stroke="#FBBF24" stroke-width="6"/><text x="400" y="308" text-anchor="middle" fill="#FDE68A" font-family="sans-serif" font-size="112" font-weight="800">M</text></svg>');
+
+    document.addEventListener("error", (e) => {
+      const img = e.target;
+      if (!img || img.tagName !== "IMG") return;
+      const step = Number(img.dataset.mkFb || 0);
+      if (step < MK_FALLBACKS.length) {
+        img.dataset.mkFb = String(step + 1);
+        img.src = MK_FALLBACKS[step];
+      } else if (img.src !== MK_SVG_FALLBACK) {
+        img.src = MK_SVG_FALLBACK;
+      }
+    }, true);
+
+    const SERVICES = [
+      { id: 1, cat: "Fades", price: 20000, name: { en: "Razor Skin Fade", sw: "Unyoaji wa Skin Fade" }, img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=900&q=85" },
+      { id: 2, cat: "Beards", price: 15000, name: { en: "Hot-Towel Beard Sculpt", sw: "Kunyoa Ndevu kwa Taulo Moto" }, img: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=900&q=85" },
+      { id: 3, cat: "Fades", price: 18000, name: { en: "Crisp Taper & Lineup", sw: "Taper na Mstari Mkali" }, img: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=900&q=85" },
+      { id: 4, cat: "Packages", price: 32000, name: { en: "Royal Cut + Beard + Mask", sw: "Kifurushi cha Kifalme" }, img: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=900&q=85" },
+      { id: 5, cat: "Locs", price: 35000, name: { en: "Dreads Wash & Retwist", sw: "Kusafisha na Kusokota Rasta" }, img: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=900&q=85" },
+      { id: 6, cat: "Packages", price: 12000, name: { en: "Junior Sharp Cut", sw: "Unyoaji wa Watoto" }, img: "https://images.unsplash.com/photo-1517832606299-7ae9b720a186?auto=format&fit=crop&w=900&q=85" },
+      { id: 7, cat: "Beards", price: 14000, name: { en: "Charcoal Facial Glow", sw: "Matunzo ya Uso" }, img: "https://images.unsplash.com/photo-1567894340315-735d7c361db0?auto=format&fit=crop&w=900&q=85" },
+      { id: 8, cat: "Locs", price: 28000, name: { en: "Crop + Temple Blend", sw: "Crop na Blend Safi" }, img: "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=900&q=85" }
+    ];
+
+    const MK_GALLERY = [
+      { title: "Mid-Drop Ocean Fade", img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=950&q=85" },
+      { title: "Steam Shave Ritual", img: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=950&q=85" },
+      { title: "Edge-Up Precision", img: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=950&q=85" },
+      { title: "Mwaki Chair Lineup", img: "https://images.unsplash.com/photo-1585747860715-2ba37e788b70?auto=format&fit=crop&w=950&q=85" },
+      { title: "Clean Loc Styling", img: "https://images.unsplash.com/photo-1622286342621-4bd786c2447c?auto=format&fit=crop&w=950&q=85" },
+      { title: "Textured Crop Finish", img: "https://images.unsplash.com/photo-1605497788044-5a32c7078486?auto=format&fit=crop&w=950&q=85" }
+    ];
+
+    const MK_REVIEWS = [
+      { name: "Kelvin M. — Kinondoni", quote: "Zero irritation on my neck and the fade stayed crisp for three weeks.", img: "https://images.unsplash.com/photo-1503951914875-452162b0f3f1?auto=format&fit=crop&w=700&q=80" },
+      { name: "Baraka J. — Masaki", quote: "Best hot-towel beard shave in town. Fast booking on WhatsApp.", img: "https://images.unsplash.com/photo-1621605815971-fbc98d665033?auto=format&fit=crop&w=700&q=80" },
+      { name: "Omar S. — Kariakoo", quote: "Clean stations, friendly crew, and consistent symmetry every visit.", img: "https://images.unsplash.com/photo-1599351431202-1e0f0137899a?auto=format&fit=crop&w=700&q=80" }
+    ];
+
+    const MK = {
+      en: {
+        n_home: "Home", n_gal: "Gallery", n_test: "Testimonials", n_about: "About", n_contact: "Contacts",
+        sw_lang: "EN / Kiswahili", sw_theme: "Dark / Light",
+        hero_badge: "✂ Ocean Blue • Gold • Barber Pole",
+        hero_sub: "Skin fades, razor lineups, hot-towel beard sculpting, and signature dreads & locs crafted with sharp precision.",
+        hero_cta: "Book / Cuts ↓", hero_gal: "Gallery →", scroll_cue: "Scroll Down Services",
+        svc_ey: "Chair Menu", svc_t: "Services & Styles",
+        about_p: "Mwaki Barbershop delivers razor-sharp fades, classic shaves, and confident grooming with an ocean-blue, gold, and traditional barber-pole spirit.",
+        bag_t: "Chair Booking", total: "Total", checkout: "Book on WhatsApp", empty: "No services selected yet.", add: "+ Book Chair",
+        wa_hi: "Habari Mwaki Barbershop! I would like to book a haircut."
+      },
+      sw: {
+        n_home: "Nyumbani", n_gal: "Picha", n_test: "Maoni", n_about: "Kuhusu Sisi", n_contact: "Mawasiliano",
+        sw_lang: "Badili Kiingereza", sw_theme: "Giza / Mwanga",
+        hero_badge: "✂ Bluu • Dhahabu • Kinyozi",
+        hero_sub: "Skin fade, mistari mikali, ndevu za taulo moto na rasta safi kwa ufundi wa hali ya juu.",
+        hero_cta: "Weka Nafasi ↓", hero_gal: "Picha →", scroll_cue: "Shuka Kuona Huduma",
+        svc_ey: "Menyu ya Kiti", svc_t: "Huduma na Mitindo",
+        about_p: "Mwaki Barbershop inatoa unyoaji safi, usalama wa hali ya juu na huduma ya haraka kila siku.",
+        bag_t: "Oda ya Kiti", total: "Jumla", checkout: "Weka Nafasi WhatsApp", empty: "Hujachagua huduma bado.", add: "+ Chagua",
+        wa_hi: "Habari Mwaki Barbershop! Nahitaji kuweka nafasi ya kunyoa."
+      }
+    };
+
+    let lang = "en", view = "home", cat = "All", bag = [], bgIdx = 0;
+
+    setInterval(() => {
+      const slides = document.querySelectorAll(".mk-bg-slide");
+      if (!slides.length) return;
+      slides[bgIdx].classList.remove("active");
+      bgIdx = (bgIdx + 1) % slides.length;
+      slides[bgIdx].classList.add("active");
+    }, 5200);
+
+    window.addEventListener("scroll", () => {
+      const d = document.documentElement;
+      const pct = (d.scrollTop / (d.scrollHeight - d.clientHeight || 1)) * 100;
+      document.getElementById("mk-scroll-bar").style.width = `${pct}%`;
+      const y = Math.round(d.scrollTop * 0.25);
+      const x = Math.cos(d.scrollTop * 0.002) * 16;
+      document.querySelectorAll(".mk-bg-slide").forEach(s => {
+        s.style.setProperty("--mk-y", `${-y}px`);
+        s.style.transform = `translate3d(${x.toFixed(1)}px, ${-y}px, 0) scale(1.1)`;
+      });
+    });
+
+    window.addEventListener("load", () => {
+      document.getElementById("mk-yr").textContent = new Date().getFullYear();
+      if (MK_CONFIG.logoUrl) document.getElementById("mk-logo").innerHTML = `<img src="${MK_CONFIG.logoUrl}" class="w-9 h-9 rounded-lg object-cover"/>`;
+      ["kd-tt","kh-tt","kc-tt","kf-tt"].forEach(id => { const el=document.getElementById(id); if(el) el.href=MK_CONFIG.socials.tiktok; });
+      ["kd-ig","kh-ig","kc-ig","kf-ig"].forEach(id => { const el=document.getElementById(id); if(el) el.href=MK_CONFIG.socials.instagram; });
+      ["kd-x","kh-x","kc-x","kf-x"].forEach(id => { const el=document.getElementById(id); if(el) el.href=MK_CONFIG.socials.x; });
+
+      const pre = document.getElementById("mk-preloader");
+      setTimeout(() => pre.classList.add("open"), 950);
+      setTimeout(() => pre.classList.add("done"), 2350);
+      applyMk(); renderGallery(); renderReviews(); obsMk();
+    });
+
+    function obsMk() {
+      const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } }), { threshold: 0.12 });
+      document.querySelectorAll(".mk-rev").forEach(el => io.observe(el));
+    }
+
+    function goMk(next) {
+      if (next === view) { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
+      const w = document.getElementById("mk-wipe");
+      w.classList.add("active");
+      setTimeout(() => {
+        document.querySelectorAll(".mk-view").forEach(v => v.classList.remove("active"));
+        document.getElementById("view-" + next)?.classList.add("active");
+        view = next;
+        window.scrollTo({ top: 0, behavior: "instant" });
+        w.classList.remove("active");
+        setTimeout(obsMk, 120);
+      }, 450);
+    }
+
+    const mkh = document.getElementById("mk-ham-drawer"), mkho = document.getElementById("mk-ham-ov");
+    function closeMkH() { mkh.classList.add("translate-x-full"); mkho.classList.add("hidden"); }
+    document.getElementById("mk-ham-open").addEventListener("click", () => { mkho.classList.remove("hidden"); mkh.classList.remove("translate-x-full"); });
+    document.getElementById("mk-ham-close").addEventListener("click", closeMkH);
+    mkho.addEventListener("click", closeMkH);
+
+    function applyMk() {
+      document.documentElement.lang = lang;
+      document.getElementById("mk-lang").textContent = lang.toUpperCase();
+      document.querySelectorAll("[data-mk]").forEach(el => { const k = el.getAttribute("data-mk"); if (MK[lang][k]) el.textContent = MK[lang][k]; });
+      renderFilters(); renderServices(); renderBag();
+    }
+    function toggleMkLang() { lang = lang === "en" ? "sw" : "en"; applyMk(); mkToast(lang === "sw" ? "Kiswahili" : "English"); }
+    function toggleMkTheme() { document.documentElement.classList.toggle("dark"); }
+    document.getElementById("mk-lang").addEventListener("click", toggleMkLang);
+    document.getElementById("mk-theme").addEventListener("click", toggleMkTheme);
+
+    function renderFilters() {
+      const cats = ["All", "Fades", "Beards", "Locs", "Packages"];
+      document.getElementById("mk-filters").innerHTML = cats.map(c =>
+        `<button type="button" onclick="setMkCat('${c}')" class="mk-btn px-4 py-2 rounded-xl text-xs font-extrabold border ${cat===c ? 'bg-gold-400 text-ocean-950 border-ocean-400' : 'mk-glass'}">${c}</button>`
+      ).join("");
+    }
+    function setMkCat(c) { cat = c; renderFilters(); renderServices(); }
+
+    function renderServices() {
+      const list = SERVICES.filter(x => cat === "All" || x.cat === cat);
+      document.getElementById("mk-grid").innerHTML = list.map(s => `
+        <article class="mk-card mk-glass rounded-3xl flex flex-col">
+          <div class="relative aspect-[4/3] overflow-hidden bg-ocean-950">
+            <img src="${s.img}" alt="${s.name[lang]}" loading="lazy" class="w-full h-full object-cover"/>
+            <span class="absolute top-3 left-3 px-3 py-1 rounded-full bg-ocean-950/85 text-gold-300 border border-ocean-400/50 text-[10px] font-extrabold uppercase">${s.cat}</span>
+          </div>
+          <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+            <div>
+              <h3 class="font-grotesk font-bold text-base">${s.name[lang]}</h3>
+              <p class="font-extrabold text-ocean-400 dark:text-gold-300 mt-1">${MK_CONFIG.currency} ${s.price.toLocaleString()}</p>
+            </div>
+            <div class="flex gap-2">
+              <button type="button" onclick="addMkBag(${s.id})" class="mk-btn flex-1 py-2.5 rounded-xl bg-ocean-600 text-white border border-gold-400/40 font-extrabold text-xs">${MK[lang].add}</button>
+              <button type="button" onclick="waMk('Habari Mwaki Barbershop! ${s.name.en}')" class="mk-btn soc-wa px-4 font-extrabold text-xs">WA</button>
+            </div>
+          </div>
+        </article>`).join("");
+    }
+
+    function renderGallery() {
+      document.getElementById("mk-gallery-grid").innerHTML = MK_GALLERY.map(g => `
+        <div class="mk-card relative h-80 rounded-3xl border-2 border-ocean-400/50 cursor-pointer" onclick="waMk('Habari Mwaki Barbershop! ${g.title}')">
+          <img src="${g.img}" alt="${g.title}" loading="lazy" class="w-full h-full object-cover"/>
+          <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-ocean-950/95 to-transparent text-white">
+            <p class="font-grotesk font-bold text-base text-gold-300">${g.title}</p>
+          </div>
+        </div>`).join("");
+    }
+
+    function renderReviews() {
+      document.getElementById("mk-test-grid").innerHTML = MK_REVIEWS.map(r => `
+        <div class="mk-card mk-glass rounded-3xl flex flex-col">
+          <img src="${r.img}" alt="${r.name}" loading="lazy" class="w-full h-48 object-cover"/>
+          <div class="p-6 space-y-2">
+            <p class="text-gold-400 text-sm">★★★★★</p>
+            <p class="text-sm opacity-90">"${r.quote}"</p>
+            <p class="font-grotesk font-bold text-xs text-ocean-400 dark:text-gold-300">— ${r.name}</p>
+          </div>
+        </div>`).join("");
+    }
+
+    function addMkBag(id) {
+      const s = SERVICES.find(x => x.id === id), ex = bag.find(x => x.id === id);
+      if (ex) ex.qty++; else bag.push({ ...s, qty: 1 });
+      renderBag(); mkToast(`✂ ${s.name[lang]}`);
+    }
+    function chMkQty(id, d) {
+      const it = bag.find(x => x.id === id); if (!it) return;
+      it.qty += d; if (it.qty <= 0) bag = bag.filter(x => x.id !== id);
+      renderBag();
+    }
+    function renderBag() {
+      document.getElementById("mk-bag-count").textContent = bag.reduce((s, x) => s + x.qty, 0);
+      document.getElementById("mk-bag-total").textContent = `${MK_CONFIG.currency} ${bag.reduce((s, x) => s + x.price * x.qty, 0).toLocaleString()}`;
+      const el = document.getElementById("mk-bag-list");
+      if (!bag.length) { el.innerHTML = `<p class="text-center py-10 opacity-70 text-sm">${MK[lang].empty}</p>`; return; }
+      el.innerHTML = bag.map(i => `
+        <div class="mk-glass rounded-2xl p-3 flex gap-3 items-center">
+          <img src="${i.img}" class="w-16 h-16 object-cover rounded-xl"/>
+          <div class="flex-1 min-w-0">
+            <p class="font-grotesk font-bold text-xs truncate">${i.name[lang]}</p>
+            <p class="text-xs font-extrabold text-gold-400">${MK_CONFIG.currency} ${i.price.toLocaleString()}</p>
+            <div class="flex items-center gap-2 mt-1">
+              <button type="button" onclick="chMkQty(${i.id},-1)" class="w-6 h-6 rounded-lg border border-gold-400 text-xs font-bold">−</button>
+              <span class="text-xs font-bold">${i.qty}</span>
+              <button type="button" onclick="chMkQty(${i.id},1)" class="w-6 h-6 rounded-lg bg-gold-400 text-ocean-950 text-xs font-bold">+</button>
+            </div>
+          </div>
+        </div>`).join("");
+    }
+    const bd = document.getElementById("mk-bag-drawer"), bo = document.getElementById("mk-bag-ov");
+    document.getElementById("mk-bag-btn").addEventListener("click", () => { bo.classList.remove("hidden"); bd.classList.remove("translate-x-full"); });
+    document.getElementById("mk-bag-close").addEventListener("click", () => { bo.classList.add("hidden"); bd.classList.add("translate-x-full"); });
+    bo.addEventListener("click", () => { bo.classList.add("hidden"); bd.classList.add("translate-x-full"); });
+    document.getElementById("mk-bag-wa").addEventListener("click", () => {
+      if (!bag.length) return mkToast(MK[lang].empty);
+      const lines = bag.map(i => `• ${i.name[lang]} x${i.qty} = ${MK_CONFIG.currency} ${(i.price*i.qty).toLocaleString()}`).join("\n");
+      waMk(`Habari ${MK_CONFIG.name}!\n\n${lines}`);
+    });
+
+    function waMk(msg) { window.open(`https://wa.me/${MK_CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`, "_blank", "noopener,noreferrer"); }
+    function mkToast(msg) {
+      const t = document.getElementById("mk-toast");
+      t.textContent = msg; t.classList.remove("opacity-0","translate-y-4"); t.classList.add("opacity-100","translate-y-0");
+      clearTimeout(window.__mkt); window.__mkt = setTimeout(() => { t.classList.add("opacity-0","translate-y-4"); t.classList.remove("opacity-100","translate-y-0"); }, 2100);
+    }
+  </script>
+</body>
+</html>
